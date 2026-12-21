@@ -1,0 +1,51 @@
+name: Build ZOMBIE GROUND Android APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'ZombieGround_UnityProject.zip'
+      - '.github/workflows/build-android.yml'
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build Android APK (Unity 2022.3.44f1)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Unity project
+        run: |
+          unzip -q ZombieGround_UnityProject.zip -d .
+          test -f ZombieGround/ProjectSettings/ProjectVersion.txt
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: ZombieGround/Library
+          key: Library-Android-${{ hashFiles('ZombieGround/Packages/manifest.json') }}
+          restore-keys: Library-Android-
+
+      - name: Setup Unity & Build APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: ZombieGround
+          unityVersion: 2022.3.44f1
+          targetPlatform: Android
+          androidAppBundle: false
+          buildMethod: ZombieGround.Editor.ZombieGroundEditorSetup.BuildAndroidApk
+          buildsPath: Builds/Android
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ZombieGround-Android-APK
+          path: ZombieGround/Builds/Android/**/*.apk
+          if-no-files-found: warn
