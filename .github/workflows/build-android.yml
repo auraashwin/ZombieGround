@@ -21,6 +21,9 @@ jobs:
           unzip -q ZombieGround_UnityProject.zip -d .
           test -f ZombieGround/ProjectSettings/ProjectVersion.txt
 
+      - name: Exclude editor-only tests from Android player build
+        run: rm -rf ZombieGround/Assets/ZombieGround/Tests
+
       - name: Cache Unity Library
         uses: actions/cache@v4
         with:
