@@ -21,6 +21,13 @@ jobs:
           unzip -q ZombieGround_UnityProject.zip -d .
           test -f ZombieGround/ProjectSettings/ProjectVersion.txt
 
+      - name: Inspect Android build setup
+        run: |
+          echo '--- Build setup source ---'
+          sed -n '1,220p' ZombieGround/Assets/ZombieGround/Editor/ZombieGroundEditorSetup.cs
+          echo '--- XR package references ---'
+          grep -n -i 'openxr\|arfoundation\|arcore' ZombieGround/Packages/manifest.json || true
+
       - name: Exclude editor-only tests from Android player build
         run: rm -rf ZombieGround/Assets/ZombieGround/Tests
 
