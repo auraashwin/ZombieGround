@@ -38,9 +38,10 @@ jobs:
           projectPath: ZombieGround
           unityVersion: 2022.3.44f1
           targetPlatform: Android
-          androidAppBundle: false
+          androidExportType: androidPackage
           buildMethod: ZombieGround.Editor.ZombieGroundEditorSetup.BuildAndroidApk
           buildsPath: Builds/Android
+          allowDirtyBuild: true
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
