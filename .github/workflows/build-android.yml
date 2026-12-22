@@ -32,7 +32,6 @@ jobs:
           restore-keys: Library-Android-
 
       # First editor launch prepares the scene and lets XR package settings initialise.
-      # The next action launches a fresh Unity editor process before building the player.
       - name: Prepare Unity project and XR settings
         uses: game-ci/unity-builder@v4
         env:
@@ -46,7 +45,27 @@ jobs:
           buildMethod: ZombieGround.Editor.ZombieGroundEditorSetup.SetupProject
           allowDirtyBuild: true
 
-      - name: Build Android APK in fresh Unity editor process
+      # Some Unity/OpenXR versions import the settings asset only after the first build
+      # pipeline starts. Keep that first attempt non-blocking and retry in a fresh process.
+      - name: First Android build attempt (initialise OpenXR settings)
+        id: first_build_attempt
+        continue-on-error: true
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: ZombieGround
+          unityVersion: 2022.3.44f1
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildMethod: ZombieGround.Editor.ZombieGroundEditorSetup.BuildAndroidApk
+          buildsPath: Builds/Android
+          allowDirtyBuild: true
+
+      - name: Retry Android APK build after OpenXR import
+        if: steps.first_build_attempt.outcome == 'failure'
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
